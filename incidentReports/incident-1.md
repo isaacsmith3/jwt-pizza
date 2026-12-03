@@ -31,14 +31,14 @@ All times UTC.
 
 - _Dec 1, evening_ - Chaos requested from the Pizza Factory vendor portal.
 - _Dec 2, 03:42_ - Synthetic check `jwt-pizza-order` starts placing one order per minute.
-- _18:15:35_ - Last successful order (#1971).
-- _18:16:36_ - **First failed order** (#1972). Factory responds `500 {"message":"chaos monkey","reportUrl":"..."}`.
+- _18:15:35_ - Last successful order.
+- _18:16:36_ - **First failed order**. Factory responds `500 {"message":"chaos monkey","reportUrl":"..."}`.
 - _18:17:30_ - Factory Chaos Detected alert fires.
 - _18:18:07_ - OnCall page sent (email at 18:18:08, push at 18:18:13).
 - _18:54:18_ - I acknowledge the page.
 - _~19:11_ - Found the `reportUrl` in the Factory Service Logs.
-- _19:13:35_ - Last failed order (#2029). I open the `reportUrl` right after.
-- _19:14:35_ - **First successful order** (#2030).
+- _19:13:35_ - Last failed order. I open the `reportUrl` right after.
+- _19:14:35_ - **First successful order**.
 - _19:17:06_ - Alert group resolved.
 - _19:25_ - Fixed the Order Check Failing alert rule.
 
@@ -50,7 +50,7 @@ After acknowledging, I opened the Factory Service Logs panel on the Pizza Dashbo
 
 ## Root cause
 
-The Pizza Factory returned a 500 for every order because of injected chaos. JWT Pizza calls the factory directly for each order with no retry or fallback, so when the factory fails, the order fails.
+The Pizza Factory returned a 500 for every order because of an injected chaos test. This was known and planned. JWT Pizza calls the factory directly for each order with no retry or fallback, so when the factory fails, the order fails.
 
 ## Resolution
 
@@ -72,8 +72,8 @@ I replayed the incident data against the new rule, and it would have fired on th
 
 ## Action items
 
-1. **Done:** Fix the Order Check Failing alert (see Prevention).
-2. Make the OnCall escalation chain re-page every 5 minutes until someone acknowledges.
+1. **Done:** Fix the Order Check Failing alert.
+2. Make the OnCall escalation chain re-page every 5 minutes until someone acknowledges. If there were more engineers on call, we could have escalated to someone else.
 3. Put the latest `reportUrl` in the alert notification so I can fix it right from my phone.
 4. Add a retry with backoff around the factory call in `createOrder`.
 5. Turn off the `jwt-pizza-order` synthetic check after chaos testing to save on usage.
