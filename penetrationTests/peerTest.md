@@ -88,7 +88,7 @@ Sending `Origin: https://evil.com` is reflected back in `Access-Control-Allow-Or
 | Description    | Using Burp Suite Repeater, I sent a GET request to `/api/user/me` without an Authorization header to attempt to retrieve protected user information. The server returned HTTP 401 Unauthorized with the response `{"message":"unauthorized"}`. No protected user information was returned. |
 | Corrections    | None required for this test. The application correctly rejected the unauthenticated request. |
 
-![Burp Suite Repeater showing the unauthenticated request and HTTP 401 response](https://raw.githubusercontent.com/kdresen/jwt-pizza-service/main/pen-testing-screenshots/self-test/attack-01-unauthenticated-access.png)
+![Burp Suite Repeater showing the unauthenticated request and HTTP 401 response](https://raw.githubusercontent.com/kdresen/jwt-pizza-service/main/penetrationTests/attack-01-unauthenticated-access.png)
 
 ### Attack 2: JWT Token Tampering
 
@@ -101,7 +101,7 @@ Sending `Origin: https://evil.com` is reflected back in `Access-Control-Allow-Or
 | Description    | Logged into the application using a valid user account and captured an authenticated GET request to `/api/user/me` using Burp Suite. The original JWT returned HTTP 200 OK, confirming that the token was valid. The JWT was then modified and the request was resubmitted using Burp Suite Repeater. The server returned HTTP 401 Unauthorized with the message "unauthorized", preventing access to protected user information. |
 | Corrections    | None required for the tested behavior. The application's existing session and JWT validation mechanisms successfully rejected the modified token. |
 
-![JWT Token Tampering](https://raw.githubusercontent.com/kdresen/jwt-pizza-service/main/pen-testing-screenshots/self-test/attack-02-modified-token.png)
+![JWT Token Tampering](https://raw.githubusercontent.com/kdresen/jwt-pizza-service/main/penetrationTests/attack-02-modified-token.png)
 
 ### Attack 3: Horizontal Privilege Escalation
 
@@ -114,7 +114,7 @@ Sending `Origin: https://evil.com` is reflected back in `Access-Control-Allow-Or
 | Description    | Using the authentication token of one authorized user, I was able to successfully modify the name of another user. The application failed to verify that the authentication token belonged to the account being modified. However, this attack required knowing the target user's password, which limited its effectiveness. Both user accounts were created specifically for penetration testing. |
 | Corrections    | The repository enforces that non-admin users can update only their own account; knowing another user's password does not replace this authorization check. Added a regression test for cross-account updates and retained the administrator update path. Deploy the fix before considering the production finding resolved. |
 
-![Horizontal Privilege Escalation](https://raw.githubusercontent.com/kdresen/jwt-pizza-service/main/pen-testing-screenshots/self-test/horizontalPrivilegeEscalation.png)
+![Horizontal Privilege Escalation](https://raw.githubusercontent.com/kdresen/jwt-pizza-service/main/penetrationTests/horizontalPrivilegeEscalation.png)
 
 Successfully modified another user's name using a different user's authentication token and the target user's password.
 
@@ -129,7 +129,7 @@ Successfully modified another user's name using a different user's authenticatio
 | Description    | Using PowerShell, I created a disposable test franchise named `pentest-franchise-20261206` (ID 5). I then sent a DELETE request to `/api/franchise/5` without an Authorization header. The service responded with `{"message":"franchise deleted"}`, confirming that the franchise was deleted without authentication. |
 | Corrections    | Added authentication and restricted franchise deletion to system administrators. Added tests confirming unauthenticated and non-admin requests are rejected without deleting a franchise. Deploy the fix before considering the production finding resolved. |
 
-![Broken Access Control](https://raw.githubusercontent.com/kdresen/jwt-pizza-service/main/pen-testing-screenshots/self-test/attack-04-unauthorized-franchise-deletion.png)
+![Broken Access Control](https://raw.githubusercontent.com/kdresen/jwt-pizza-service/main/penetrationTests/attack-04-unauthorized-franchise-deletion.png)
 
 Successfully deleted the franchise without an authorization header.
 
@@ -144,7 +144,7 @@ Successfully deleted the franchise without an authorization header.
 | Description    | Using a valid JWT belonging to a regular diner, I sent a GET request to `/api/user`, an administrator-only endpoint. The service returned HTTP 403 Forbidden with the response `{"message":"unauthorized"}`. No user list or protected information was returned. |
 | Corrections    | None required for this test. The application correctly rejected the regular diner account's request to access the administrator-only endpoint. |
 
-![Vertical Privilege Escalation](https://raw.githubusercontent.com/kdresen/jwt-pizza-service/main/pen-testing-screenshots/self-test/verticalPrivilegeEscalation.png)
+![Vertical Privilege Escalation](https://raw.githubusercontent.com/kdresen/jwt-pizza-service/main/penetrationTests/verticalPrivilegeEscalation.png)
 
 # Peer Attacks
 
