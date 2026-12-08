@@ -217,6 +217,71 @@ Successfully deleted the franchise without an authorization header.
 
 ## Kallai Dresen attack's Isaac Smith's site
 
+### Attack 1: Horizontal Privilege Escalation
+
+| Item           | Result |
+| -------------- | ------ |
+| Date           | December 7, 2026, 9:41 PM MST |
+| Target         | https://pizza-service.isaacws.online |
+| Classification | OWASP Broken Access Control (A01) — Horizontal Privilege Escalation |
+| Severity       | 0 — Unsuccessful |
+| Description    | Using a logged-in test user's token, I attempted to change another test user's name. My first request mistakenly used the ID associated with the token, so it targeted the same account and was not a valid horizontal privilege-escalation test. On the correctly targeted cross-account attempt, the API returned HTTP 403 Forbidden with `{"message":"unauthorized"}`. No unauthorized account modification was confirmed. The test accounts and tokens were removed after testing. |
+| Corrections    | None required based on this test. The API denied the correctly targeted cross-account change. |
+
+![Correctly targeted 403 response](https://raw.githubusercontent.com/kdresen/jwt-pizza-service/main/penetrationTests/peer-attack-01-horizontal-privilege-escalation-403.png)
+
+### Attack 2: Non-Admin Franchise Deletion
+
+| Item           | Result |
+| -------------- | ------ |
+| Date           | December 7, 2026, 8:45 PM MST |
+| Target         | https://pizza-service.isaacws.online |
+| Classification | OWASP Broken Access Control (A01); Security Misconfiguration (A05) |
+| Severity       | 1 — Low |
+| Description    | Using a regular test user's bearer token, I attempted `DELETE /api/franchise/2`. The API returned HTTP 403 Forbidden with `unable to delete a franchise`; no successful deletion was observed. The response also exposed a server stack trace and internal file paths. This was an authenticated non-admin request, not an unauthenticated deletion attempt. The screenshot targets franchise ID 2; confirm it was in scope, since the disposable franchise creation response identified ID 3. |
+| Corrections    | The authorization check blocked the deletion. Production error responses should omit stack traces and internal paths, while retaining details in server-side logs. |
+
+![Redacted request and response](https://raw.githubusercontent.com/kdresen/jwt-pizza-service/main/penetrationTests/peer-attack-02-franchise-deletion-denied.png)
+
+### Attack 3: Vertical Privilege Escalation
+
+| Item           | Result |
+| -------------- | ------ |
+| Date           | December 7, 2026, 8:49 PM MST |
+| Target         | https://pizza-service.isaacws.online |
+| Classification | OWASP Broken Access Control (A01) — Vertical Privilege Escalation |
+| Severity       | 0 — Unsuccessful |
+| Description    | Using a regular diner test account's token, I requested `GET /api/user?page=1&limit=5&name=*`, an administrator-only user-list endpoint. The API returned HTTP 403 Forbidden with `{"message":"unauthorized"}` and did not return user records. |
+| Corrections    | None required based on this test. The application denied the regular user's request. |
+
+![Redacted request and response](https://raw.githubusercontent.com/kdresen/jwt-pizza-service/main/penetrationTests/peer-attack-03-admin-user-list-denied.png)
+
+### Attack 4: Unauthenticated Profile Access
+
+| Item           | Result |
+| -------------- | ------ |
+| Date           | December 7, 2026, 9:19 PM MST |
+| Target         | https://pizza-service.isaacws.online |
+| Classification | OWASP Broken Access Control (A01) |
+| Severity       | 0 — Unsuccessful |
+| Description    | I sent `GET /api/user/me` without an Authorization header to check whether protected profile information was accessible without authentication. The API returned HTTP 401 Unauthorized with `{"message":"unauthorized"}` and did not return profile information. |
+| Corrections    | None required based on this test. The unauthenticated request was rejected. |
+
+![Burp request and response](https://raw.githubusercontent.com/kdresen/jwt-pizza-service/main/penetrationTests/peer-attack-04-unauthenticated-profile-denied.png)
+
+### Attack 5: JWT Token Tampering
+
+| Item           | Result |
+| -------------- | ------ |
+| Date           | December 7, 2026, 9:20 PM MST |
+| Target         | https://pizza-service.isaacws.online |
+| Classification | OWASP Authentication Failures (A07) — JWT Token Tampering |
+| Severity       | 0 — Unsuccessful |
+| Description    | I sent `GET /api/user/me` with a deliberately modified JWT. The API returned HTTP 401 Unauthorized with `{"message":"unauthorized"}` and did not return protected profile information. |
+| Corrections    | None required based on this test. The application rejected the modified token. |
+
+![Redacted request and response](https://raw.githubusercontent.com/kdresen/jwt-pizza-service/main/penetrationTests/peer-attack-05-tampered-jwt-denied.png)
+
 # Learning Summary
 
 ## Isaac
@@ -227,9 +292,14 @@ On my side, all of my attacks except the fifth one were successful. On Kallai's 
 
 On top of that, I learned a different method for manually and repeatedly being able to test different endpoints. It was very nice to use the Burp Suite application to run various attacks and tests, and then be able to repeat those on a different website and see the results. My favorite part was taking a look at the payload and the response over and over again to see what had happened every time I launched an attack.
 
-going forward, I would definitely take a look at each attack that he made and then apply the proper patch in my application. Overall, it was a great learning exercise, and I found it really fascinating.
+Going forward, I would definitely take a look at each attack that he made and then apply the proper patch in my application. Overall, it was a great learning exercise, and I found it really fascinating.
 
 ## Kallai
 
+These tests taught me to verify both the request and its real effect. In my first horizontal-access attempt, I accidentally used the ID associated with my own token, so the `200` response did not demonstrate access to another account. Once I targeted a different test account, Isaac's API returned `403`; checking the target ID and confirming whether data actually changed are essential parts of a reliable test.
 
+I also learned to distinguish authentication from authorization. My tests found that missing or modified tokens were rejected, and regular users could not access administrator-only endpoints on Isaac's site. In my own application, however, I found cross-account updates and unauthenticated franchise deletion, which showed why authorization must be enforced on the server for each account and destructive action—not just at the interface. I added ownership/admin checks and regression tests.
 
+The other findings showed that security includes more than login and permissions: rate limiting helps resist password guessing; query parameters need safe validation and database handling; production errors should not reveal stack traces; API documentation should not expose deployment details; and credentialed CORS should allow only trusted origins.
+
+Finally, I learned to keep tests bounded and evidence accurate: use disposable accounts and records, record the exact endpoint, identity, status, and resulting state, clean up test data and credentials, and redact tokens and passwords from reports.
