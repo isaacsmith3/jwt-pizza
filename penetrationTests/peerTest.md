@@ -62,7 +62,7 @@ At the bottom of the same response, the config block leaks the database host and
 
 Sending `Origin: https://evil.com` is reflected back in `Access-Control-Allow-Origin` with credentials allowed.
 
-### Attack 5: Broken access control (blocked)
+### Attack 5: Broken access control
 
 - **Date:** 12/7/26
 - **Target:** pizza-service.isaacws.online
