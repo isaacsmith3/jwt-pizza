@@ -282,7 +282,7 @@ Successfully deleted the franchise without an authorization header.
 
 ![Redacted request and response](https://raw.githubusercontent.com/kdresen/jwt-pizza-service/main/penetrationTests/peer-attack-05-tampered-jwt-denied.png)
 
-# Learning Summary
+# Summary of Learnings
 
 ## Isaac
 
